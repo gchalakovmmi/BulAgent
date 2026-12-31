@@ -1,0 +1,44 @@
+package views
+
+
+templ Base(title string, body templ.Component) {
+	<!DOCTYPE html>
+	<html lang="en" data-theme="auto">
+		<head>
+			<meta charset="utf-8" />
+			<meta name="viewport" content="width=device-width, initial-scale=1" />
+			<title>{ title }</title>
+			<link rel="stylesheet" href="/static/app.css" />
+			<script src="/static/vendor/htmx.min.js"></script>
+			<script src="/static/vendor/sse.js"></script>
+			<script src="/static/app.js" defer></script>
+		</head>
+		<body>
+			@body
+		</body>
+	</html>
+}
+
+templ TopBar(username string) {
+	<div class="topbar">
+		<a href="/" class="brand">BulAgent</a>
+		<a href="/containers">Containers</a>
+		<a href="/settings">Settings</a>
+		<div class="spacer"></div>
+		<button id="theme-toggle" type="button" title="Toggle theme">◐</button>
+		<form method="post" action="/logout" style="display:inline">
+			if username != "" {
+				<button type="submit">Log out ( { username } )</button>
+			} else {
+				<button type="submit">Log out</button>
+			}
+		</form>
+	</div>
+}
+
+templ Flash(message string) {
+	if message == "" {
+		return
+	}
+	<div class="error-card">{ message }</div>
+}

@@ -1,0 +1,48 @@
+package views
+
+templ Login(username string, errMsg string, csrf string) {
+	@Base("Log in — BulAgent", LoginPage(username, errMsg, csrf))
+}
+
+templ LoginPage(username string, errMsg string, csrf string) {
+	<div class="auth-page">
+		<h1>BulAgent</h1>
+		@Flash(errMsg)
+		<form method="post" action="/login">
+			<input type="hidden" name="csrf_token" value={ csrf } />
+			<label>
+				Username
+				<input type="text" name="username" value={ username } autocomplete="username" required />
+			</label>
+			<label>
+				Password
+				<input type="password" name="password" autocomplete="current-password" required />
+			</label>
+			<button type="submit" class="btn-primary">Log in</button>
+		</form>
+	</div>
+}
+
+templ Setup(username string, errMsg string, csrf string) {
+	@Base("Setup — BulAgent", SetupPage(username, errMsg, csrf))
+}
+
+templ SetupPage(username string, errMsg string, csrf string) {
+	<div class="auth-page">
+		<h1>First-run setup</h1>
+		<p class="muted">Create the admin account. Password must be at least 10 characters.</p>
+		@Flash(errMsg)
+		<form method="post" action="/setup">
+			<input type="hidden" name="csrf_token" value={ csrf } />
+			<label>
+				Username
+				<input type="text" name="username" value={ username } autocomplete="username" required />
+			</label>
+			<label>
+				Password
+				<input type="password" name="password" autocomplete="new-password" minlength="10" required />
+			</label>
+			<button type="submit" class="btn-primary">Create admin</button>
+		</form>
+	</div>
+}

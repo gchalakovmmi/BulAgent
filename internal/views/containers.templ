@@ -1,0 +1,47 @@
+package views
+
+import (
+	"fmt"
+
+	"github.com/gchalakovmmi/BulAgent/internal/model"
+)
+
+templ ContainersPage(containers []model.Container, chatCounts map[string]int, username string, errMsg string) {
+	@Base("Containers — BulAgent", ContainersList(containers, chatCounts, username, errMsg))
+}
+
+templ ContainersList(containers []model.Container, chatCounts map[string]int, username string, errMsg string) {
+	@TopBar(username)
+	<div class="main">
+		<h1>Containers</h1>
+		<p class="muted">Runtime containers for agent chats. Chats may share a container (same workdir) or get their own.</p>
+		@Flash(errMsg)
+		if len(containers) == 0 {
+			<p>No containers yet. They are created when you start a new chat.</p>
+		}
+		for _, c := range containers {
+			@ContainerRow(c, chatCounts[c.ID])
+		}
+	</div>
+}
+
+templ ContainerRow(c model.Container, chatCount int) {
+	<div class="container-row">
+		<strong>{ c.Name }</strong>
+		<span class={ fmt.Sprintf("badge %s", c.Status) }>{ c.Status }</span>
+		<span class="muted">{ c.Backend } · { fmt.Sprintf("%d", chatCount) } chat(s) · { c.Workdir }</span>
+		<div class="spacer" style="flex:1"></div>
+		<form method="post" action={ fmt.Sprintf("/containers/%s/start", c.ID) } style="display:inline">
+			<button type="submit">Start</button>
+		</form>
+		<form method="post" action={ fmt.Sprintf("/containers/%s/stop", c.ID) } style="display:inline">
+			<button type="submit">Stop</button>
+		</form>
+		<form method="post" action={ fmt.Sprintf("/containers/%s/restart", c.ID) } style="display:inline">
+			<button type="submit">Restart</button>
+		</form>
+		<form method="post" action={ fmt.Sprintf("/containers/%s/delete", c.ID) } style="display:inline">
+			<button type="submit" class="btn-danger">Delete</button>
+		</form>
+	</div>
+}

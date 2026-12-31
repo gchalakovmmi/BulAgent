@@ -1,0 +1,40 @@
+package views
+
+import "github.com/gchalakovmmi/BulAgent/internal/executor"
+
+// SSE slot components: each named SSE event re-renders one slot (§11.4).
+
+templ AssistantSlot(text string) {
+	<div id="assistant-slot" class="message assistant">
+		<div class="role">Assistant</div>
+		<div class="body">{ text }</div>
+	</div>
+}
+
+templ ToolCard(ev executor.AgentEvent) {
+	<div class="tool-card">
+		<div class="tool-name">{ toolLabel(ev) }</div>
+		<div>{ ev.Text }</div>
+	</div>
+}
+
+templ ErrorCard(text string) {
+	<div class="error-card">{ text }</div>
+}
+
+templ TurnDone() {
+	<div id="turn-done" hidden></div>
+}
+
+func toolLabel(ev executor.AgentEvent) string {
+	if ev.Type == "tool-result" {
+		if ev.Tool != "" {
+			return "tool result: " + ev.Tool
+		}
+		return "tool result"
+	}
+	if ev.Tool != "" {
+		return "tool: " + ev.Tool
+	}
+	return "tool call"
+}

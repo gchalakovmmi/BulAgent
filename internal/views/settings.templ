@@ -1,0 +1,53 @@
+package views
+
+import (
+	"fmt"
+
+	"github.com/gchalakovmmi/BulAgent/internal/model"
+)
+
+templ SettingsPage(defaultModel string, idleTimeoutMin int, sharedDir string, backend string, username string, models []model.ModelInfo, errMsg string) {
+	@Base("Settings — BulAgent", SettingsForm(defaultModel, idleTimeoutMin, sharedDir, backend, username, models, errMsg))
+}
+
+templ SettingsForm(defaultModel string, idleTimeoutMin int, sharedDir string, backend string, username string, models []model.ModelInfo, errMsg string) {
+	@TopBar(username)
+	<div class="main" style="max-width:40rem">
+		<h1>Settings</h1>
+		@Flash(errMsg)
+		<form method="post" action="/settings">
+			<p>
+				<label>
+					Default model
+					<select name="default_model">
+						<option value="" selected={ selectedStr(defaultModel, "") }>— none —</option>
+						for _, m := range models {
+							<option value={ m.PickerID } selected={ selectedStr(defaultModel, m.PickerID) }>{ m.Display() }</option>
+						}
+					</select>
+				</label>
+			</p>
+			<p>
+				<label>
+					Idle timeout (minutes)
+					<input type="number" name="idle_timeout_minutes" min="1" value={ fmt.Sprintf("%d", idleTimeoutMin) } />
+				</label>
+			</p>
+			<p>
+				<button type="submit" class="btn-primary">Save</button>
+			</p>
+		</form>
+		<h2>Runtime</h2>
+		<p class="muted">
+			Executor backend: <strong>{ backend }</strong><br />
+			Shared dir: { sharedDir } (model creds & skills — never exposed to the frontend)
+		</p>
+	</div>
+}
+
+func selectedStr(current, value string) string {
+	if current == value {
+		return "selected"
+	}
+	return ""
+}

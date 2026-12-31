@@ -1,0 +1,142 @@
+package views
+
+import (
+	"encoding/json"
+	"fmt"
+
+	"github.com/gchalakovmmi/BulAgent/internal/model"
+)
+
+// messageText extracts the display text from a JSON message payload.
+func messageText(content string) string {
+	var p model.MessagePayload
+	if err := json.Unmarshal([]byte(content), &p); err != nil {
+		return content
+	}
+	return p.Text
+}
+
+templ Dashboard(chats []model.Chat, username string, activeChatID string) {
+	@Base("BulAgent", DashboardPage(chats, username, activeChatID))
+}
+
+templ DashboardPage(chats []model.Chat, username string, activeChatID string) {
+	@TopBar(username)
+	<div class="app">
+		@Sidebar(chats, activeChatID)
+		<main class="main">
+			<h1>Chats</h1>
+			if len(chats) == 0 {
+				<p class="muted">No chats yet — create one with <a href="/chats/new">New chat</a>.</p>
+			} else {
+				<p class="muted">{ len(chats) } chat(s).</p>
+			}
+		</main>
+	</div>
+}
+
+templ NewChatForm(containers []model.Container, errMsg string) {
+	@Base("New chat — BulAgent", NewChatPage(containers, errMsg))
+}
+
+templ NewChatPage(containers []model.Container, errMsg string) {
+	@TopBar("")
+	<div class="main" style="max-width:34rem;margin:2rem auto">
+		<h1>New chat</h1>
+		<p class="muted">Every chat runs inside its own container. Create a new one, or attach to an existing container to share its workdir.</p>
+		@Flash(errMsg)
+		<form method="post" action="/chats">
+			<p>
+				<label>
+					Title (optional)
+					<input type="text" name="title" placeholder="auto from first message" />
+				</label>
+			</p>
+			<fieldset style="border:1px solid var(--border);border-radius:var(--radius);padding:0.75rem">
+				<legend>Container</legend>
+				<p>
+					<label>
+						<input type="radio" name="container_mode" value="new" checked="checked" />
+						Create a new container
+					</label>
+				</p>
+				<p>
+					<label>
+						<input type="radio" name="container_mode" value="attach" />
+						Attach to existing
+					</label>
+					if len(containers) == 0 {
+						<span class="muted">(no containers yet)</span>
+					} else {
+						<select name="container_id">
+							for _, c := range containers {
+								<option value={ c.ID }>{ c.Name } · { c.Status }</option>
+							}
+						</select>
+					}
+				</p>
+			</fieldset>
+			<p>
+				<button type="submit" class="btn-primary">Create chat</button>
+				<a href="/">Cancel</a>
+			</p>
+		</form>
+	</div>
+}
+
+templ ChatView(chat *model.Chat, messages []model.Message, models []model.ModelInfo, container *model.Container, username string, chats []model.Chat) {
+	@Base(chat.Title+" — BulAgent", ChatPage(chat, messages, models, container, username, chats))
+}
+
+templ ChatPage(chat *model.Chat, messages []model.Message, models []model.ModelInfo, container *model.Container, username string, chats []model.Chat) {
+	@TopBar(username)
+	<div class="app">
+		@Sidebar(chats, chat.ID)
+		<main class="main">
+			<h1 style="margin-top:0">{ chat.Title }</h1>
+			<div class="muted" style="margin-bottom:0.75rem">
+				@ContainerBadge(container)
+				if chat.Model != nil {
+					<span> · model: { derefModel(chat.Model) }</span>
+				}
+			</div>
+
+			for _, m := range messages {
+				@MessageItem(m)
+			}
+
+			<div hx-ext="sse" sse-connect={ fmt.Sprintf("/chats/%s/stream", chat.ID) }>
+				<div id="assistant-slot" hx-swap="outerHTML" sse-swap="assistant-delta"></div>
+				<div id="tool-slot" hx-swap="beforeend" sse-swap="tool-card"></div>
+				<div id="error-slot" hx-swap="beforeend" sse-swap="error-card"></div>
+				<div id="turn-slot" hx-swap="outerHTML" sse-swap="turn-done"></div>
+			</div>
+
+			<form class="composer" hx-post={ fmt.Sprintf("/chats/%s/messages", chat.ID) }
+			      hx-target="#composer-result" hx-swap="innerHTML">
+				<textarea name="message" placeholder="Send a message…" required="required"></textarea>
+				<button type="submit" class="btn-primary">Send</button>
+			</form>
+			<div id="composer-result"></div>
+			<form method="post" action={ fmt.Sprintf("/chats/%s/abort", chat.ID) } style="margin-top:0.5rem">
+				<button type="submit" class="btn-danger">Abort turn</button>
+			</form>
+		</main>
+	</div>
+}
+
+// deref/derefModel are defined in helpers.go (same package).
+
+templ ContainerBadge(c *model.Container) {
+	if c == nil {
+		return
+	}
+	<span class={ fmt.Sprintf("badge %s", c.Status) }>{ c.Name } · { c.Status }</span>
+}
+
+templ MessageItem(m model.Message) {
+	<div class={ fmt.Sprintf("message %s", m.Role) }>
+		<div class="role">{ m.Role }</div>
+		<div class="body">{ messageText(m.Content) }</div>
+	</div>
+}

@@ -1,0 +1,35 @@
+package views
+
+import (
+	"fmt"
+
+	"github.com/gchalakovmmi/BulAgent/internal/model"
+)
+
+templ Sidebar(chats []model.Chat, activeChatID string) {
+	<aside class="sidebar">
+		<a href="/chats/new" class="btn btn-primary" style="display:block;text-align:center">New chat</a>
+		<ul class="chat-list">
+			for _, c := range chats {
+				<li>
+					<a href={ fmt.Sprintf("/chats/%s", c.ID) } class={ chatActiveClass(c.ID == activeChatID) }>
+						<div>{ c.Title }</div>
+						<div class="meta">
+							if c.Model != nil {
+								{ deref(c.Model) }
+							}
+							if c.ContainerID != nil {
+								<span> · container</span>
+							}
+							if c.Archived {
+								<span> · archived</span>
+							}
+						</div>
+					</a>
+				</li>
+			}
+		</ul>
+	</aside>
+}
+
+// chatActiveClass is defined in internal/views/helpers.go.
