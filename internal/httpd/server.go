@@ -46,6 +46,7 @@ func NewServer(opts Options) *Server {
 		mux:       http.NewServeMux(),
 	}
 	s.routes()
+	auth.SetSecureCookies(opts.Cfg.SecureCookies)
 	return s
 }
 

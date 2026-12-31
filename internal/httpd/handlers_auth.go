@@ -63,7 +63,9 @@ func (s *Server) handleSetup(w http.ResponseWriter, r *http.Request) {
 		views.Setup(username, err.Error(), token).Render(r.Context(), w)
 		return
 	}
-	http.Redirect(w, r, "/", http.StatusSeeOther)
+	// A user now exists: the login page is the correct next view. Redirecting
+	// to / would bounce an unauthenticated visitor straight back to /login.
+	http.Redirect(w, r, "/login", http.StatusSeeOther)
 }
 
 func (s *Server) handleLoginPage(w http.ResponseWriter, r *http.Request) {
