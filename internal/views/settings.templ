@@ -10,6 +10,20 @@ templ SettingsPage(defaultModel string, idleTimeoutMin int, sharedDir string, ba
 	@Base("Settings — BulAgent", SettingsForm(defaultModel, idleTimeoutMin, sharedDir, backend, username, models, errMsg))
 }
 
+templ CredentialSection(sharedDir string) {
+	<h2>Agent credentials</h2>
+	<p class="muted">
+		The pi agent reads provider credentials from the shared <code>.pi</code> directory,
+		mounted into every chat container — log in once, reused everywhere.
+		Host path: <code>{ sharedDir }/pi</code>.
+	</p>
+	<p class="muted">
+		To authenticate, run the pi login on the host (or inside any chat container:
+		<code>docker exec -it &lt;container&gt; pi</code> then <code>/login</code>). The credentials
+		are written into the shared directory and immediately visible to all containers.
+	</p>
+}
+
 templ SettingsForm(defaultModel string, idleTimeoutMin int, sharedDir string, backend string, username string, models []model.ModelInfo, errMsg string) {
 	@TopBar(username)
 	<div class="main" style="max-width:40rem">
@@ -42,6 +56,7 @@ templ SettingsForm(defaultModel string, idleTimeoutMin int, sharedDir string, ba
 			Executor backend: <strong>{ backend }</strong><br />
 			Shared dir: { sharedDir } (model creds & skills — never exposed to the frontend)
 		</p>
+		@CredentialSection(sharedDir)
 	</div>
 }
 
