@@ -1,0 +1,18 @@
+# Multi-stage build of the BulAgent gateway (SPEC §15).
+FROM golang:1.24 AS build
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY . .
+RUN go build -o /out/bulagent ./cmd/bulagent
+
+FROM debian:bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        ca-certificates docker.io git \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=build /out/bulagent /usr/local/bin/bulagent
+COPY web/static /app/web/static
+WORKDIR /app
+ENV DATA_DIR=/data SHARED_DIR=/shared AGENT_IMAGE=bulagent-agent:latest
+EXPOSE 8080
+CMD ["bulagent"]

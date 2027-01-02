@@ -1,0 +1,34 @@
+# BulAgent gateway deployment (SPEC §15). Run on the Docker host:
+#   docker compose up -d --build
+# The gateway drives pi inside per-chat containers via the docker socket;
+# agent containers are created programmatically, not by compose.
+services:
+  bulagent:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.gateway
+    image: bulagent-gateway:latest
+    ports:
+      - "8080:8080"
+    environment:
+      PORT: "8080"
+      DATA_DIR: /data
+      SHARED_DIR: /shared
+      EXECUTOR_BACKEND: docker
+      AGENT_IMAGE: bulagent-agent:latest
+      DOCKER_NETWORK: bulagent-net
+      SECURE_COOKIES: "false" # terminate TLS in front and set true
+    volumes:
+      - bulagent-data:/data
+      - bulagent-shared:/shared
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - bulagent-net
+    restart: unless-stopped
+
+networks:
+  bulagent-net:
+
+volumes:
+  bulagent-data:
+  bulagent-shared:
