@@ -35,11 +35,21 @@ func Load() (*Config, error) {
 		SecureCookies:   getenvBool("SECURE_COOKIES", true),
 		IdleTimeout:     time.Duration(getenvInt("IDLE_TIMEOUT_MINUTES", 30)) * time.Minute,
 	}
+	// Docker bind mounts require absolute host paths; resolve everything
+	// relative to the working directory.
+	if abs, err := filepath.Abs(c.DataDir); err == nil {
+		c.DataDir = abs
+	}
 	if c.SharedDir == "" {
 		c.SharedDir = filepath.Join(c.DataDir, "shared")
 	}
 	if c.DBPath == "" {
 		c.DBPath = filepath.Join(c.DataDir, "bulagent.db")
+	} else if abs, err := filepath.Abs(c.DBPath); err == nil {
+		c.DBPath = abs
+	}
+	if abs, err := filepath.Abs(c.SharedDir); err == nil {
+		c.SharedDir = abs
 	}
 	switch c.ExecutorBackend {
 	case "", "docker", "local", "mock":
