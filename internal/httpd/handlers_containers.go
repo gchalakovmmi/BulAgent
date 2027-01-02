@@ -35,10 +35,10 @@ func (s *Server) createRuntimeContainer(uc *auth.UserCtx, title string) (*model.
 		Name:    name,
 		Workdir: workdir,
 		SharedVolumes: []executor.SharedVolumeMount{
-			{HostPath: s.cfg.SharedPaths()["pi"], ContainerPath: "/home/agent/.pi"},
-			{HostPath: s.cfg.SharedPaths()["agents"], ContainerPath: "/home/agent/.agents"},
-			{HostPath: s.cfg.SharedPaths()["cache"], ContainerPath: "/home/agent/.cache"},
-			{HostPath: s.cfg.SharedPaths()["gitconfig"], ContainerPath: "/home/agent/.gitconfig", ReadOnly: true},
+			{HostPath: s.cfg.SharedPaths()["pi"], ContainerPath: "/home/node/.pi"},
+			{HostPath: s.cfg.SharedPaths()["agents"], ContainerPath: "/home/node/.agents"},
+			{HostPath: s.cfg.SharedPaths()["cache"], ContainerPath: "/home/node/.cache"},
+			{HostPath: s.cfg.SharedPaths()["gitconfig"], ContainerPath: "/home/node/.gitconfig", ReadOnly: true},
 		},
 		Env: map[string]string{
 			"PI_CODING_AGENT_DIR":         filepath.Join(s.cfg.SharedDir, "pi"),

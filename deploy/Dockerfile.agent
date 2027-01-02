@@ -5,10 +5,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         git ca-certificates curl openssh-client ripgrep \
     && rm -rf /var/lib/apt/lists/*
 RUN npm install -g @earendil-works/pi-coding-agent@1.12.0
-RUN useradd -m -u 1000 agent \
-    && mkdir -p /workspace /home/agent/.pi /home/agent/.agents /home/agent/.cache \
-    && chown -R agent:agent /workspace /home/agent
-USER agent
+# node:22-slim already ships a non-root "node" user (uid 1000); reuse it
+# instead of creating a new one. The gateway bind-mounts the agent's home
+# subdirs (.pi, .agents, .cache) and runs pi via docker exec.
+RUN mkdir -p /workspace /home/node/.pi /home/node/.agents /home/node/.cache \
+    && chown -R node:node /workspace /home/node
+USER node
 WORKDIR /workspace
-ENV PI_CODING_AGENT_DIR=/home/agent/.pi
+ENV PI_CODING_AGENT_DIR=/home/node/.pi \
+    HOME=/home/node
 CMD ["sleep", "infinity"]
