@@ -109,7 +109,17 @@ func TestSetupLoginFlow(t *testing.T) {
 	if resp.StatusCode != http.StatusSeeOther {
 		t.Fatalf("POST /login: %d (want 303)", resp.StatusCode)
 	}
+	// Login must set the JS-readable CSRF cookie (double-submit pattern).
+	var loginCSRF string
+	for _, ck := range resp.Cookies() {
+		if ck.Name == "bulagent_csrf" {
+			loginCSRF = ck.Value
+		}
+	}
 	resp.Body.Close()
+	if loginCSRF == "" {
+		t.Fatal("login did not set bulagent_csrf cookie")
+	}
 
 	// Session cookie established; /api/auth/me works.
 	resp = c.do(t, http.MethodGet, ts.URL+"/api/auth/me", "", "")

@@ -94,6 +94,7 @@ func (s *Service) Login(w http.ResponseWriter, username, password string) (*mode
 		return nil, err
 	}
 	s.setSessionCookie(w, sess)
+	setCSRFCookie(w, sess.CSRFToken)
 	return u, nil
 }
 
