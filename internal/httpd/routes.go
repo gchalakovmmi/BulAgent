@@ -6,8 +6,9 @@ import "net/http"
 func (s *Server) routes() {
 	mux := s.mux
 
-	// Static assets.
-	mux.Handle("GET /static/", http.FileServer(http.Dir(s.staticDir)))
+	// Static assets. StripPrefix is required: FileServer serves paths
+	// relative to its root, and the URL retains the /static/ prefix.
+	mux.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.Dir(s.staticDir))))
 
 	// Auth (public).
 	mux.HandleFunc("GET /setup", s.handleSetupPage)
