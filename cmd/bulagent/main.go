@@ -6,6 +6,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"path/filepath"
 	"time"
 
 	"github.com/gchalakovmmi/BulAgent/internal/config"
@@ -42,7 +43,7 @@ func main() {
 		Store:     store,
 		Backend:   backend,
 		IdleMin:   int(idleMin),
-		StaticDir: "web/static",
+		StaticDir: staticDir(),
 	})
 
 	go idleCleanup(database, store, backend, time.Duration(idleMin)*time.Minute)
@@ -112,6 +113,20 @@ func idleMinutesFromDB(database *sql.DB) (int, error) {
 	var n int
 	err := database.QueryRow("SELECT idle_minutes FROM settings WHERE id = 1").Scan(&n)
 	return n, err
+}
+
+// staticDir resolves the static asset directory relative to the executable,
+// so the binary works regardless of the working directory (e.g. systemd).
+func staticDir() string {
+	exe, err := os.Executable()
+	if err != nil {
+		return "web/static"
+	}
+	cand := filepath.Join(filepath.Dir(exe), "web/static")
+	if fi, err := os.Stat(cand); err == nil && fi.IsDir() {
+		return cand
+	}
+	return "web/static"
 }
 
 func getenvOr(key, def string) string {
