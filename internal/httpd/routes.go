@@ -46,6 +46,8 @@ func (s *Server) routes() {
 	mux.Handle("POST /containers/{id}/start", api(http.HandlerFunc(s.handleContainerStart)))
 	mux.Handle("POST /containers/{id}/stop", api(http.HandlerFunc(s.handleContainerStop)))
 	mux.Handle("POST /containers/{id}/restart", api(http.HandlerFunc(s.handleContainerRestart)))
+	mux.Handle("GET /containers/{id}/terminal", api(http.HandlerFunc(s.handleContainerTerminalPage)))
+	mux.Handle("GET /containers/{id}/terminal/ws", api(http.HandlerFunc(s.handleContainerTerminal)))
 
 	mux.Handle("GET /settings", api(http.HandlerFunc(s.handleSettingsPage)))
 	mux.Handle("PUT /settings", api(http.HandlerFunc(s.handleUpdateSettings)))

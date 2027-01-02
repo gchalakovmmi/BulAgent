@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"os"
 	"os/exec"
@@ -223,6 +224,29 @@ func (l *LocalBackend) ListDir(c Container, path string) ([]DirEntry, error) {
 		out = append(out, DirEntry{Name: e.Name(), IsDir: e.IsDir(), Size: info.Size(), ModTime: info.ModTime().Unix()})
 	}
 	return out, nil
+}
+
+// ExecInteractive runs a host shell for the browser terminal. Same trust
+// model as the rest of the local backend: it runs on the host, not sandboxed.
+func (l *LocalBackend) ExecInteractive(c Container, cmd []string) (io.ReadCloser, io.WriteCloser, error) {
+	if len(cmd) == 0 {
+		cmd = []string{"/bin/sh"}
+	}
+	full := exec.Command(cmd[0], cmd[1:]...)
+	full.Dir = c.Workdir
+	stdin, err := full.StdinPipe()
+	if err != nil {
+		return nil, nil, err
+	}
+	stdout, err := full.StdoutPipe()
+	if err != nil {
+		return nil, nil, err
+	}
+	full.Stderr = io.Discard
+	if err := full.Start(); err != nil {
+		return nil, nil, fmt.Errorf("exec: %w", err)
+	}
+	return stdout, stdin, nil
 }
 
 // ListModels queries pi for its model catalog (confirmed discovery envelope).

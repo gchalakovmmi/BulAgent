@@ -100,7 +100,9 @@ func (s *Server) handleSendMessage(w http.ResponseWriter, r *http.Request) {
 	s.store.TouchContainer(uc.User.ID, container.ID)
 
 	s.startTurn(uc, chat, container, prompt)
-	writeJSON(w, http.StatusAccepted, map[string]any{"ok": true, "message_id": userMsg.ID})
+	// htmx swapped the response into #composer-result; render nothing so the
+	// raw JSON never reaches the page. The reply streams via SSE instead.
+	w.WriteHeader(http.StatusAccepted)
 }
 
 // startTurn opens an agent session and streams events onto the SSE channel.

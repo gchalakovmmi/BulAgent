@@ -113,7 +113,7 @@ templ ChatPage(chat *model.Chat, messages []model.Message, models []model.ModelI
 			</div>
 
 			<form class="composer" hx-post={ fmt.Sprintf("/chats/%s/messages", chat.ID) }
-			      hx-target="#composer-result" hx-swap="innerHTML">
+			      hx-target="#composer-result" hx-swap="outerHTML">
 				<textarea name="message" placeholder="Send a message…" required="required"></textarea>
 				<button type="submit" class="btn-primary">Send</button>
 			</form>

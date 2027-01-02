@@ -10,6 +10,19 @@ templ ContainersPage(containers []model.Container, chatCounts map[string]int, us
 	@Base("Containers — BulAgent", ContainersList(containers, chatCounts, username, errMsg))
 }
 
+templ TerminalPage(containerID, containerName string) {
+	@Base("Terminal — "+containerName+" — BulAgent", TerminalView(containerID, containerName))
+}
+
+templ TerminalView(containerID, containerName string) {
+	@TopBar("")
+	<div class="main" style="padding:0.5rem">
+		<p class="muted">Interactive shell inside <strong>{ containerName }</strong>. Closing this page ends the session.</p>
+		<div id="term-host" data-container-id={ containerID } style="height:70vh"></div>
+		<script src="/static/terminal.js" defer></script>
+	</div>
+}
+
 templ ContainersList(containers []model.Container, chatCounts map[string]int, username string, errMsg string) {
 	@TopBar(username)
 	<div class="main">
@@ -31,6 +44,9 @@ templ ContainerRow(c model.Container, chatCount int) {
 		<span class={ fmt.Sprintf("badge %s", c.Status) }>{ c.Status }</span>
 		<span class="muted">{ c.Backend } · { fmt.Sprintf("%d", chatCount) } chat(s) · { c.Workdir }</span>
 		<div class="spacer" style="flex:1"></div>
+		if c.Status == "running" {
+			<a href={ terminalPagePath(c.ID) } class="btn">Terminal</a>
+		}
 		<form method="post" action={ fmt.Sprintf("/containers/%s/start", c.ID) } style="display:inline">
 			<button type="submit">Start</button>
 		</form>

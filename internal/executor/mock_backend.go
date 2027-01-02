@@ -2,6 +2,7 @@ package executor
 
 import (
 	"fmt"
+	"io"
 	"sync"
 	"time"
 )
@@ -100,6 +101,41 @@ func (m *MockBackend) ReadFile(c Container, path string) ([]byte, error) {
 
 func (m *MockBackend) ListDir(c Container, path string) ([]DirEntry, error) {
 	return nil, nil
+}
+
+// ExecInteractive yields a fake echo shell so the terminal flow can be
+// exercised end-to-end without Docker (integration tests use this).
+func (m *MockBackend) ExecInteractive(c Container, cmd []string) (io.ReadCloser, io.WriteCloser, error) {
+	pr, pw := io.Pipe()
+	done := make(chan struct{})
+	go func() {
+		select {
+		case <-done:
+		case <-time.After(5 * time.Second):
+		}
+		pr.Close()
+	}()
+	return pr, &mockStdin{pw: pw, done: done}, nil
+}
+
+// mockStdin echoes written bytes back so terminal round-trips are testable.
+type mockStdin struct {
+	pw   *io.PipeWriter
+	done chan struct{}
+	once sync.Once
+}
+
+func (s *mockStdin) Write(b []byte) (int, error) {
+	return s.pw.Write(b)
+}
+
+func (s *mockStdin) Close() error {
+	var err error
+	s.once.Do(func() {
+		err = s.pw.CloseWithError(io.EOF)
+		close(s.done)
+	})
+	return err
 }
 
 func (m *MockBackend) ListModels() ([]ModelInfo, error) {

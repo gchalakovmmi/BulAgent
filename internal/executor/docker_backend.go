@@ -292,6 +292,27 @@ func (d *DockerBackend) ListDir(c Container, path string) ([]DirEntry, error) {
 	return entries, nil
 }
 
+// ExecInteractive opens `docker exec -it <container> <cmd>` with raw stdio
+// pipes for the browser terminal (§12: the gateway is the only privileged
+// component; the shell lives inside the sandboxed container).
+func (d *DockerBackend) ExecInteractive(c Container, cmd []string) (io.ReadCloser, io.WriteCloser, error) {
+	args := append([]string{"exec", "-it", c.ID}, cmd...)
+	full := exec.Command("docker", args...)
+	stdin, err := full.StdinPipe()
+	if err != nil {
+		return nil, nil, err
+	}
+	stdout, err := full.StdoutPipe()
+	if err != nil {
+		return nil, nil, err
+	}
+	full.Stderr = io.Discard
+	if err := full.Start(); err != nil {
+		return nil, nil, fmt.Errorf("docker exec: %w", err)
+	}
+	return stdout, stdin, nil
+}
+
 // ListModels runs the confirmed discovery call inside a live agent container.
 func (d *DockerBackend) ListModels() ([]ModelInfo, error) {
 	list, err := d.ListContainers("")

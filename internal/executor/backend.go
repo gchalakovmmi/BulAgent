@@ -4,6 +4,7 @@ package executor
 import (
 	"crypto/rand"
 	"encoding/hex"
+	"io"
 )
 
 func newExecID() string {
@@ -92,6 +93,10 @@ type ExecutorBackend interface {
 	ListDir(c Container, path string) ([]DirEntry, error)
 	// ListModels queries pi for available models (best-effort).
 	ListModels() ([]ModelInfo, error)
+	// ExecInteractive opens a raw interactive TTY session (docker exec -it /
+	// host shell). The returned streams are the raw container stdio; the
+	// caller (browser terminal) owns the lifecycle and must Close.
+	ExecInteractive(c Container, cmd []string) (io.ReadCloser, io.WriteCloser, error)
 	Name() string
 }
 

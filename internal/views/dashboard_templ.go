@@ -371,7 +371,7 @@ func ChatPage(chat *model.Chat, messages []model.Message, models []model.ModelIn
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, "\" hx-target=\"#composer-result\" hx-swap=\"innerHTML\"><textarea name=\"message\" placeholder=\"Send a message…\" required=\"required\"></textarea> <button type=\"submit\" class=\"btn-primary\">Send</button></form><div id=\"composer-result\"></div><form method=\"post\" action=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, "\" hx-target=\"#composer-result\" hx-swap=\"outerHTML\"><textarea name=\"message\" placeholder=\"Send a message…\" required=\"required\"></textarea> <button type=\"submit\" class=\"btn-primary\">Send</button></form><div id=\"composer-result\"></div><form method=\"post\" action=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
